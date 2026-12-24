@@ -631,7 +631,8 @@
 
       shareBtn.addEventListener("click", async () => {
         const lang = getLang(state.activeLangId);
-        const shareText = `🎄 ${lang.message} (${lang.name}) — Meno parole, più codice. Nel 2027 ai fornelli affianchiamo lo sviluppo software su misura.`;
+        const shareText = `🎄 ${lang.message} (${lang.name}) — Il Ristovolante augura Buon Natale. Meno parole, più codice: nel 2027 ai fornelli affianchiamo lo sviluppo software su misura.
+  Architetture pulite, programmazione pura e soluzioni digitali costruite da zero. <span class="font-mono text-emerald-300">Stay tuned.`;
         if (navigator.share) {
           try {
             await navigator.share({
