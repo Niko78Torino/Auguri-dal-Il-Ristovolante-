@@ -147,6 +147,14 @@
       <!-- Azioni principali -->
       <div class="flex flex-wrap items-center gap-2.5">
         <button
+          id="music-btn"
+          type="button"
+          class="inline-flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-400/15 px-3.5 py-2 text-sm font-medium text-amber-200 transition hover:bg-amber-400/25 focus:outline-none focus:ring-2 focus:ring-amber-400/40"
+        >
+          <span id="music-icon">🎵</span>
+          <span id="music-label">Jingle Bells</span>
+        </button>
+        <button
           id="toggle-card-btn"
           type="button"
           class="inline-flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-sm font-medium text-emerald-300 transition hover:bg-emerald-500/25 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
@@ -213,7 +221,6 @@
 
           <!-- Legenda fasce linguaggi -->
           <div class="extra-controls mt-5 flex w-full flex-wrap justify-center gap-1.5 border-t border-slate-800/80 pt-3">
-            <!-- Popolata via JS -->
             <div id="tree-legend" class="flex flex-wrap justify-center gap-1.5"></div>
           </div>
         </div>
@@ -229,9 +236,7 @@
             </h2>
             <span class="font-mono text-xs text-slate-500">8 runtime</span>
           </div>
-          <div id="lang-tabs" class="grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist" aria-label="Linguaggi di programmazione">
-            <!-- Popolato via JS -->
-          </div>
+          <div id="lang-tabs" class="grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist" aria-label="Linguaggi di programmazione"></div>
         </div>
 
         <!-- Messaggio di auguri principale -->
@@ -269,8 +274,9 @@
             ★ Ristovolante · 2027 ★
           </p>
           <p class="mt-2 text-sm font-medium leading-relaxed text-slate-100 sm:text-base">
-            Meno parole, più codice. Nel 2027 ai fornelli affianchiamo lo sviluppo software su misura.
+            Il Ristovolante augura Buon Natale. Meno parole, più codice: nel 2027 ai fornelli affianchiamo lo sviluppo software su misura.
             Architetture pulite, programmazione pura e soluzioni digitali costruite da zero.
+            <span class="font-mono text-emerald-300">Stay tuned.</span>
           </p>
         </div>
       </section>
@@ -294,7 +300,6 @@
     (function () {
       "use strict";
 
-      // Dati dei linguaggi di programmazione collegati alle fasce dell'albero
       const LANGUAGES = [
         {
           id: "python",
@@ -378,7 +383,6 @@
         }
       ];
 
-      // Struttura delle righe dell'albero ASCII-tech collegate ai linguaggi
       const TREE_ROWS = [
         { type: "star", text: "★", langId: "htmlcss", note: "while(true) shine()" },
         { type: "branch", langId: "htmlcss", width: 1, tag: "HTML/CSS" },
@@ -398,7 +402,6 @@
       const LIGHT_COLORS = ["#f43f5e", "#facc15", "#38bdf8", "#a855f7", "#34d399", "#fb923c"];
       const ORNAMENT_CHARS = ["o", "@", "*", "#", "◆", "✦"];
 
-      // Stato applicativo
       const state = {
         activeLangId: "python",
         lightsOn: true,
@@ -406,7 +409,6 @@
         cardMode: false
       };
 
-      // Riferimenti DOM
       const treeRender = document.getElementById("tree-render");
       const treeLegend = document.getElementById("tree-legend");
       const langTabs = document.getElementById("lang-tabs");
@@ -426,6 +428,9 @@
       const cardBtnIcon = document.getElementById("card-btn-icon");
       const cardBtnLabel = document.getElementById("card-btn-label");
       const shareBtn = document.getElementById("share-btn");
+      const musicBtn = document.getElementById("music-btn");
+      const musicIcon = document.getElementById("music-icon");
+      const musicLabel = document.getElementById("music-label");
       const appShell = document.getElementById("app-shell");
       const toast = document.getElementById("toast");
       const toastText = document.getElementById("toast-text");
@@ -454,7 +459,6 @@
           .replace(/>/g, "&gt;");
       }
 
-      // Render dell'albero ASCII-Tech con evidenziazione della fascia attiva
       function renderTree() {
         const maxWidth = 19;
         const alpha = (state.intensity / 100).toFixed(2);
@@ -513,7 +517,6 @@
 
         treeRender.innerHTML = linesHtml.join("");
 
-        // Click sulle fasce dell'albero per cambiare linguaggio
         treeRender.querySelectorAll("[data-lang]").forEach((el) => {
           el.addEventListener("click", () => {
             setActiveLanguage(el.getAttribute("data-lang"));
@@ -521,7 +524,6 @@
         });
       }
 
-      // Render legenda fasce e tab selettore linguaggi
       function renderControls() {
         treeLegend.innerHTML = LANGUAGES.map((lang) => {
           const active = lang.id === state.activeLangId;
@@ -571,7 +573,6 @@
         renderTree();
       }
 
-      // Copia negli appunti con fallback compatibile iframe
       function copyTextToClipboard(text) {
         if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
           return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
@@ -631,8 +632,7 @@
 
       shareBtn.addEventListener("click", async () => {
         const lang = getLang(state.activeLangId);
-        const shareText = `🎄 ${lang.message} (${lang.name}) — Il Ristovolante augura Buon Natale. Meno parole, più codice: nel 2027 ai fornelli affianchiamo lo sviluppo software su misura.
-  Architetture pulite, programmazione pura e soluzioni digitali costruite da zero. <span class="font-mono text-emerald-300">Stay tuned.`;
+        const shareText = `🎄 Il Ristovolante augura Buon Natale. Meno parole, più codice: nel 2027 ai fornelli affianchiamo lo sviluppo software su misura. Stay tuned. (${lang.name})`;
         if (navigator.share) {
           try {
             await navigator.share({
@@ -641,12 +641,112 @@
               url: window.location.href
             });
             return;
-          } catch (_) {
-            // Utente ha annullato o non supportato: fallback copia
-          }
+          } catch (_) {}
         }
         await copyTextToClipboard(shareText);
         showToast("Link/messaggio di condivisione copiato!");
+      });
+
+      // Sintetizzatore Web Audio per Jingle Bells con tentativo di autoplay
+      const JINGLE_BELLS = [
+        ["E5", 0.25], ["E5", 0.25], ["E5", 0.5],
+        ["E5", 0.25], ["E5", 0.25], ["E5", 0.5],
+        ["E5", 0.25], ["G5", 0.25], ["C5", 0.35], ["D5", 0.15], ["E5", 0.75],
+        ["F5", 0.25], ["F5", 0.25], ["F5", 0.35], ["F5", 0.15],
+        ["F5", 0.25], ["E5", 0.25], ["E5", 0.25], ["E5", 0.15], ["E5", 0.15],
+        ["E5", 0.25], ["D5", 0.25], ["D5", 0.25], ["E5", 0.25], ["D5", 0.5], ["G5", 0.5]
+      ];
+      const NOTE_FREQ = { C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99 };
+
+      let audioCtx = null;
+      let musicPlaying = false;
+      let musicTimer = null;
+      let noteIndex = 0;
+      let userStoppedMusic = false;
+
+      function playNextNote() {
+        if (!musicPlaying || !audioCtx) return;
+
+        const [note, beats] = JINGLE_BELLS[noteIndex % JINGLE_BELLS.length];
+        const duration = beats * 0.52;
+        const now = audioCtx.currentTime;
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(NOTE_FREQ[note], now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.09, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration * 0.92);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+
+        noteIndex += 1;
+        musicTimer = setTimeout(playNextNote, duration * 1000);
+      }
+
+      async function startMusic(notify) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return false;
+
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") {
+          try {
+            await audioCtx.resume();
+          } catch (_) {
+            return false;
+          }
+        }
+        if (audioCtx.state !== "running") return false;
+
+        if (!musicPlaying) {
+          musicPlaying = true;
+          userStoppedMusic = false;
+          musicIcon.textContent = "⏸️";
+          musicLabel.textContent = "Stop Musica";
+          if (notify) showToast("Riproduzione di Jingle Bells avviata");
+          playNextNote();
+        }
+        return true;
+      }
+
+      function stopMusic(notify) {
+        musicPlaying = false;
+        userStoppedMusic = true;
+        clearTimeout(musicTimer);
+        musicIcon.textContent = "🎵";
+        musicLabel.textContent = "Jingle Bells";
+        if (notify) showToast("Musica in pausa");
+      }
+
+      musicBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        if (!musicPlaying) {
+          const ok = await startMusic(true);
+          if (!ok) showToast("Audio non supportato su questo browser");
+        } else {
+          stopMusic(true);
+        }
+      });
+
+      // Tentativo di autoplay all'apertura + sblocco automatico al primo gesto utente
+      window.addEventListener("load", async () => {
+        const started = await startMusic(false);
+        if (!started) {
+          const unlockOnce = async () => {
+            if (!userStoppedMusic) {
+              await startMusic(false);
+            }
+          };
+          document.addEventListener("pointerdown", unlockOnce, { once: true });
+          document.addEventListener("keydown", unlockOnce, { once: true });
+        }
       });
 
       // Effetto leggero di neve/particelle su canvas responsivo
@@ -688,7 +788,6 @@
         requestAnimationFrame(animateSnow);
       }
 
-      // Inizializzazione
       resizeSnowCanvas();
       window.addEventListener("resize", resizeSnowCanvas);
       setActiveLanguage(state.activeLangId);
